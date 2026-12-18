@@ -1,0 +1,6 @@
+# Project links
+
+- Understand, Plan, Build, Test, Review and Document covered attaching and removing labeled links from projects. Actual model and reasoning effort are unknown. A single Codex session fit the shared backend and frontend contract. Capabilities included shell inspection, patching, formatting, Vitest and a local HTTP fixture.
+- Updated the project schema, service, controller, API documentation, and unit and HTTP tests. Links use stable embedded IDs and atomic writes scoped to the active project and workspace owner. The project guard permits editors for that project to write. The API accepts HTTP and HTTPS URLs without embedded credentials and limits projects to 30 links.
+- Updated the frontend API proxy, dashboard, Project links component and global styles. The panel displays links to users with project access and exposes management controls to authorized users.
+- Both builds passed. Vitest passed 51 unit and 29 HTTP tests, including validation and viewer and cross-project denial. A compiled Mongoose validation check passed after waiting for the build, and the frontend HTTP fixture added two links, read them, and removed one through the proxy. Frontend ESLint passed. Windows Application Control blocked backend Oxlint. Browser and live MongoDB interaction were not exercised. No deployment, commit or pull request occurred.

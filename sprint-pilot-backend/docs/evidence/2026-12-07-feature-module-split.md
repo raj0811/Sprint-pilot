@@ -1,0 +1,8 @@
+# Project delivery module split
+
+- Stages covered include Understand, Plan, Build, Test, Review, and Document. The goal was to split projects, sprints, tasks, and image uploads into focused NestJS services while preserving the dashboard contract.
+- Actual model and reasoning effort are unknown. One session fit the coordinated module and dependency changes. Capabilities used included workspace inspection, NestJS documentation, patch editing, targeted Prettier, and Vitest.
+- Changed areas include `src/modules/projects`, `src/modules/sprints`, `src/modules/tasks`, `src/modules/image-uploads`, application module wiring, the authenticated request type, the shared request validators, HTTP tests, and backend architecture documentation.
+- Project ownership and active-project checks are exposed by ProjectsService. Sprint order stays on the project document. Task placement retains its scoped project and sprint checks. The image-upload provider validates and uploads files without a database dependency. Feature services scope attachment persistence. Existing routes and MongoDB schemas are compatible with the refactor.
+- Backend build and TypeScript passed. Vitest passed 30 unit and 18 HTTP tests, including authenticated route dispatch, inherited subtask placement, denied transfers, and multipart uploads with fixtures. Prettier ran on touched TypeScript files. The backend repository has no tracked baseline for a full Git whitespace diff. Windows Application Control blocked backend Oxlint.
+- A live ImgBB upload was not exercised. Frontend code was outside the refactor scope. No human interventions beyond the request, commits, or pull requests were recorded.

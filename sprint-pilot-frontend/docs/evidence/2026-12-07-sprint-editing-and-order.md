@@ -1,0 +1,10 @@
+# Sprint editing and drag feedback
+
+- Stages covered include Understand, Plan, Build, Test, Review, and Document. The objective was to edit sprints from the dashboard and rearrange their tabs while making drag interactions easier to follow.
+- Actual model and reasoning effort are unknown. One Codex Desktop session fit the coordinated frontend and backend change. Capabilities used included workspace search, local Next.js documentation, patch editing, Git review, automated checks, a loopback HTTP fixture, and Chrome inspection through computer use.
+- Frontend changes cover `app/dashboard/dashboard.tsx`, `app/globals.css`, and `lib/api/proxy.ts`. Backend changes cover the project schema, projects controller and service, sprint service tests, HTTP tests, and the API contract in the backend README.
+- Sprint fields use an authenticated, owner-scoped update. Sprint order is stored on the project in one write after validating the submitted IDs. Existing projects retain newest-first ordering until reordered. The dashboard previews reorder changes immediately and restores the previous order if saving fails. Drag feedback respects reduced-motion preferences.
+- Frontend lint and production build passed, including its TypeScript check. Backend build and `tsc --noEmit --incremental false` passed. Vitest passed 22 unit and 12 HTTP tests. Git whitespace checks passed for tracked edits.
+- The loopback fixture verified both sprint PATCH routes through the frontend proxy and read back the changed order. Chrome showed the edit control and reordered tabs in the fixture. Native coordinate input was interrupted, so the complete pointer and touch flows were not independently verified. No production data was written.
+- Windows Application Control blocked the backend Oxlint native binding. The first standalone type check identified a Supertest callback return type, which was corrected before rerunning the type check and HTTP tests. An initial HTTP smoke script produced an invalid path from nested PowerShell array output, and the corrected script passed.
+- No commits or pull requests were created.

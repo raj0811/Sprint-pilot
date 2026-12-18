@@ -1,0 +1,6 @@
+# Project link icons
+
+- Understand, Plan, Build, Test, Review and Document covered adding a searchable icon dropdown to project links. Actual model and reasoning effort are unknown. A single Codex session fit the coordinated API and UI change. Capabilities included workspace inspection, patching, package inspection, builds, lint and Vitest.
+- Added the picker and icon rendering in `app/dashboard/project-link-icon.tsx` and `app/dashboard/project-links.tsx`, with layout changes in `app/globals.css`. The installed Lucide catalog loads on demand. Social presets use Lucide symbols because the installed catalog lacks brand logos. Existing links and unavailable icon names render the default link glyph.
+- The backend project schema and service store an optional canonical icon name. Updated the backend API contract and tested persistence and rejection of invalid icon values.
+- Both production builds, frontend ESLint, 52 backend unit tests, and 29 backend HTTP tests passed. A Node check confirmed that all presets and Rocket resolve to icon data after correcting the assertion to check the installed package's object shape. Browser interaction was not exercised. Backend lint was skipped following the existing Windows Application Control blocker. No deployment, commit or pull request occurred.

@@ -1,0 +1,6 @@
+# Kanban status options
+
+- Understand, Build, Test, Review and Document covered exposing Blocked, Hold, Review and QA without adding drag-and-drop columns. Actual model and reasoning effort are unknown. A single Codex session fit the frontend work. Capabilities included repository inspection, patch editing and static React rendering.
+- Updated `app/dashboard/task-board.tsx` and `app/dashboard/dashboard.tsx` to share status options across cards, details and task and subtask creation. The four additional statuses appear in In progress. Older stored values remain visible where present. The existing API accepts the requested statuses.
+- Production build, TypeScript and ESLint passed. A static render check passed for all seven choices, three lanes, and existing status values after correcting the assertion to allow whitespace in the rendered class attribute. Browser interaction was not verified. No deployment, commit or pull request occurred.
+- Added an exact-status dropdown within In progress in `app/dashboard/task-board.tsx` and styled it in `app/globals.css`. The dropdown filters the visible cards in that lane and combines with text search. Static React rendering verified each additional status, the legacy In progress alias, and the empty state. The production build and ESLint passed. Browser interaction was not verified.

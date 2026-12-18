@@ -1,0 +1,5 @@
+# Dashboard navigation and project overview
+
+- Understand, Plan, Build, Test, Review and Document covered a collapsible Lucide sidebar, navbar workspace and theme actions, icon-only logout, project progress and an Add sprint button outside the scrolling tab list. Actual model and reasoning effort are unknown. A single Codex session fit the scoped frontend changes.
+- Updated the dashboard and global styles. Overview lists projects including those with zero sprints and counts completed and total sprints and key features. Updated the frontend proxy cookie to match the backend 30-day token lifetime.
+- Frontend production build, TypeScript and ESLint passed. A local HTTP fixture confirmed the login cookie max age and supplied a project with 14 sprints and one without sprints. The fixture server was restarted after a concurrent build invalidated the earlier server's manifest. The browser access host was unavailable, so the rendered UI and keyboard behavior were not verified. Stopped the local fixture and preview servers. No deployment, commit or pull request occurred.

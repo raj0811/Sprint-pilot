@@ -1,0 +1,8 @@
+# AI planning and sprint moves
+
+- Stages covered include Understand, Plan, Build, Test, Review, and Document. The objective was an optional guided planning flow for new and existing projects, sprints, and tasks, plus moving a task and its subtasks between sprints.
+- Actual model and reasoning effort are unknown. A single session fit the coordinated API and dashboard work. Capabilities used included workspace inspection, approved read-only OpenAI model verification, patch editing, fixture-based tests, and production builds.
+- Backend changes include the planning feature module, plan validation, request receipts, task due dates, transactional task moves, database model registration, tests, and API documentation. Frontend changes include the planning panel, scoped proxy, dashboard actions, sprint selector, and due-date display.
+- AI drafts use schema-constrained output and are validated again before application. The client shows the draft for review. One transaction saves the approved changes, new descendants, workflow canvases, and a retry receipt. Existing children remain intact. Parent and child sprint moves share a transaction.
+- Both builds, frontend lint, backend TypeScript, 44 backend unit tests, and 24 HTTP tests passed. The initial concurrent verification exhausted Windows memory, and both test suites passed after rerunning with one worker. Windows Application Control blocked Oxlint.
+- The approved provider check confirmed access to the configured OpenAI model without generating content or exposing credentials. Generation and database writes were exercised with fixtures. Live generation, live MongoDB writes, and browser interactions were not verified. No commits or pull requests were created.

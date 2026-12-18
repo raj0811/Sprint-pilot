@@ -1,0 +1,6 @@
+# Sprint, task and subtask dates
+
+- Understand, Plan, Build, Test, Review and Document covered manual scheduling, approved AI schedule updates, and finding oneself in assignment controls. Actual model and reasoning effort are unknown. A single Codex session fit the coordinated API and dashboard changes. Capabilities included repository inspection, scripted edits, Prettier, Vitest and a local HTTP fixture.
+- Updated the task schema, date validation, task service and AI planner, corresponding service tests, and the backend README. Task end dates retain the legacy due-date field. Manual updates validate date order, and the planner validates proposed dates and restricts existing-item updates to the selected sprint, project and owner inside the approval transaction.
+- Updated the frontend dashboard, task board and AI review panel to edit or show dates and list the owner as You in task, subtask and sprint leader assignment controls. Existing permissions still apply.
+- Both builds passed. Backend Vitest passed 47 unit and 28 HTTP tests. Regression coverage included legacy deadline validation and allowed and rejected in-sprint schedule updates. Frontend ESLint passed. Windows Application Control blocked the backend Oxlint native binding. Live OpenAI and browser interaction were not exercised. No deployment, commit or pull request occurred.
