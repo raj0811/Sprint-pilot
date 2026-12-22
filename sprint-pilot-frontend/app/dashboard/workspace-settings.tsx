@@ -78,11 +78,11 @@ export function WorkspaceSettings({ roster, owner, api, onRefresh, onClose, proj
     setNotice('');
     try {
       if (kind === 'teams') {
-        await api('/api/workspaces/teams', { method: 'POST', body: JSON.stringify(data) });
+        await api('/workspaces/teams', { method: 'POST', body: JSON.stringify(data) });
         form.reset();
         await onRefresh();
       } else {
-        const { token } = await api<{ token: string }>('/api/workspaces/invites', {
+        const { token } = await api<{ token: string }>('/workspaces/invites', {
           method: 'POST', body: JSON.stringify({ ...data, ...(project ? { projectId: project._id } : { projectIds: inviteProjects }) }),
         });
         setInviteLink(`${window.location.origin}/invite#${token}`);
@@ -102,7 +102,7 @@ export function WorkspaceSettings({ roster, owner, api, onRefresh, onClose, proj
     setError('');
     setNotice('');
     try {
-      await api('/api/workspaces/members', { method: 'POST', body: JSON.stringify(data) });
+      await api('/workspaces/members', { method: 'POST', body: JSON.stringify(data) });
       await onRefresh();
       setEditingMember('');
       setNotice('Member access saved.');

@@ -1,5 +1,6 @@
 'use client';
 
+import { backendFetch } from '@/lib/api/client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -19,7 +20,7 @@ const feedbackText: Record<string, string> = {
 };
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch('/api/google/apps' + path, options);
+  const response = await backendFetch('/google/apps' + path, options);
   const data = await response.json() as { message?: string };
   if (response.status === 401) throw new Error('session-expired');
   if (!response.ok) throw new Error(data.message ?? 'Google apps are unavailable.');

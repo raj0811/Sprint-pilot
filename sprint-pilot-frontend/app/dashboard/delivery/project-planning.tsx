@@ -23,7 +23,7 @@ export function ProjectPlanning({ projectId, tasks, members, canEdit, api, refre
   const [notice, setNotice] = useState('');
   const [dependent, setDependent] = useState('');
   const backlog = rankedBacklog(tasks);
-  const projectPath = `/api/projects/${projectId}`;
+  const projectPath = `/projects/${projectId}`;
   const names = new Map(tasks.map((task) => [task._id, task.title]));
   const selectedTask = tasks.find(({ _id }) => _id === dependent);
 

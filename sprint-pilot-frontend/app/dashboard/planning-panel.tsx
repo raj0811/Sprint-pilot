@@ -67,7 +67,7 @@ export function PlanningPanel({ target, api, onClose, onApplied }: {
     setBusy('draft');
     setError('');
     try {
-      setDraft(await api<{ requestId: string; plan: Node }>('/api/planning/draft', { method: 'POST', body: JSON.stringify({ target, prompt }) }));
+      setDraft(await api<{ requestId: string; plan: Node }>('/planning/draft', { method: 'POST', body: JSON.stringify({ target, prompt }) }));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not draft the plan.');
     } finally {
@@ -81,7 +81,7 @@ export function PlanningPanel({ target, api, onClose, onApplied }: {
     setBusy('apply');
     setError('');
     try {
-      const result = await api<PlanningResult>('/api/planning/apply', { method: 'POST', body: JSON.stringify({ target, ...draft }) });
+      const result = await api<PlanningResult>('/planning/apply', { method: 'POST', body: JSON.stringify({ target, ...draft }) });
       onApplied(result);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not apply the plan.');

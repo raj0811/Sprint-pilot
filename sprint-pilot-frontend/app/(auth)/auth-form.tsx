@@ -1,5 +1,6 @@
 "use client";
 
+import { backendFetch, establishSession } from '@/lib/api/client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useState } from 'react';
@@ -33,7 +34,7 @@ export function AuthForm({ mode, registered = false, google }: { mode: 'login' |
     const formData = new FormData(event.currentTarget);
     const payload = Object.fromEntries(formData.entries());
     try {
-      const response = await fetch(`/api/auth/${mode}`, {
+      const response = await backendFetch(`/auth/${mode}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -44,7 +45,7 @@ export function AuthForm({ mode, registered = false, google }: { mode: 'login' |
         if (typeof result.accessToken !== 'string' || !result.accessToken) {
           throw new Error('The server did not return an access token. Please try again.');
         }
-        window.localStorage.setItem('sprintpilot_access_token', result.accessToken);
+        await establishSession(result.accessToken);
       }
       const next = new URLSearchParams(window.location.search).get('next');
       const dashboard = next?.startsWith('/dashboard?') ? next : '/dashboard';

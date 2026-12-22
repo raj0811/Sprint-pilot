@@ -43,7 +43,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 - `app/` contains App Router auth pages, a project dashboard, same-origin API route handlers, root layout, global styles and favicon. `public/` contains starter SVG assets.
 - Installed baseline is Next.js 16.5.0, React and React DOM 19.3.1, TypeScript 5.9.3, Tailwind CSS 4.3.3 and ESLint 10.16.0 with Next.js Core Web Vitals and TypeScript rules. TypeScript uses strict mode, bundler resolution and the `@/*` root alias.
-- `next.config.ts` enables Cache Components, partial prefetching, agent feedback and the Tailwind Turbopack CSS loader. Set server-only `BACKEND_BASE_URL` to the backend origin (default `http://localhost:4005`). API calls go through same-origin handlers; on successful login, store the bearer access token in `localStorage` under `sprintpilot_access_token` and send it as an Authorization header. The proxy forwards that header to the backend. Never expose the backend URL publicly.
+- `next.config.ts` enables Cache Components, partial prefetching, agent feedback and the Tailwind Turbopack CSS loader. Set `NEXT_PUBLIC_BACKEND_BASE_URL` to the browser-accessible backend origin (default `http://localhost:4005`) and server-only `BACKEND_BASE_URL` for OAuth and session handlers. Application requests use the direct backend origin; on successful login, store the bearer access token in `localStorage` under `sprintpilot_access_token` and send it as an Authorization header. The backend CORS allowlist must permit the frontend origin. Keep credentials server-side.
 
 ## Frontend development
 

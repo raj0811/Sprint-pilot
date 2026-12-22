@@ -39,7 +39,7 @@ export function SprintPlanning({ projectId, sprint, sprints, tasks, members, api
   const [retry, setRetry] = useState(0);
   const [kind, setKind] = useState<Scenario['kind']>('defer');
   const [options, setOptions] = useState<{ scenario: Scenario; preview: Preview }[]>([]);
-  const endpoint = `/api/projects/${projectId}/sprints/${sprint._id}/plan`;
+  const endpoint = `/projects/${projectId}/sprints/${sprint._id}/plan`;
   const team = new Map(members.map(({ id, name }) => [id, name]));
   const taskNames = new Map(tasks.map(({ _id, title }) => [_id, title]));
   const member = (id: string) => team.get(id) ?? 'Former or unavailable member';

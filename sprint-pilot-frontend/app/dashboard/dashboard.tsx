@@ -1,5 +1,6 @@
 "use client";
 
+import { backendFetch } from '@/lib/api/client';
 import { type DragEvent, type FormEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -403,7 +404,7 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
     if (!(init?.body instanceof FormData)) headers.set('Content-Type', 'application/json');
     const accessToken = window.localStorage.getItem('sprintpilot_access_token');
     if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
-    const response = await fetch(url, { ...init, headers });
+    const response = await backendFetch(url, { ...init, headers });
     const body = await response.json().catch(() => ({})) as { message?: string | string[] };
     if (!response.ok) {
       if (response.status === 401) {
@@ -416,7 +417,7 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
   }, [router, workspace.id]);
 
   const refreshRoster = useCallback(async () => {
-    setRoster(await api<WorkspaceRoster>('/api/workspaces/current'));
+    setRoster(await api<WorkspaceRoster>('/workspaces/current'));
   }, [api]);
 
   const deliveryProject = useRef(selectedId);
@@ -424,8 +425,8 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
 
   async function refreshDelivery() {
     const [nextTasks, nextSprints] = await Promise.all([
-      api<Task[]>(`/api/projects/${selectedId}/tasks`),
-      api<Sprint[]>(`/api/projects/${selectedId}/sprints`),
+      api<Task[]>(`/projects/${selectedId}/tasks`),
+      api<Sprint[]>(`/projects/${selectedId}/sprints`),
     ]);
     if (deliveryProject.current !== selectedId) return;
     setTasks(nextTasks);
@@ -437,7 +438,7 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
     setError('');
     setSavingAssignment(true);
     try {
-      const updated = await api<Task>(`/api/projects/${selectedId}/tasks/${task._id}/assignee`, {
+      const updated = await api<Task>(`/projects/${selectedId}/tasks/${task._id}/assignee`, {
         method: 'PATCH', body: JSON.stringify({ assigneeIds }),
       });
       setTasks((current) => current.map((item) => item._id === task._id ? { ...item, assigneeIds: updated.assigneeIds } : item));
@@ -452,7 +453,7 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
     setError('');
     setSavingAssignment(true);
     try {
-      const updated = await api<Sprint>(`/api/projects/${sprint.projectId}/sprints/${sprint._id}/leader`, {
+      const updated = await api<Sprint>(`/projects/${sprint.projectId}/sprints/${sprint._id}/leader`, {
         method: 'PATCH', body: JSON.stringify({ leaderId: leaderId || null }),
       });
       setSprints((current) => current.map((item) => item._id === sprint._id ? { ...item, leaderId: updated.leaderId } : item));
@@ -499,7 +500,7 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
     setError('');
     setSprints(ordered);
     try {
-      const saved = await api<Sprint[]>(`/api/projects/${projectId}/sprints/order`, {
+      const saved = await api<Sprint[]>(`/projects/${projectId}/sprints/order`, {
         method: 'PATCH',
         body: JSON.stringify({ sprintIds: ordered.map((sprint) => sprint._id) }),
       });
@@ -517,11 +518,11 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
     let cancelled = false;
     async function initialize() {
       try {
-        const identity = await api<User>('/api/auth/me');
+        const identity = await api<User>('/auth/me');
         if (cancelled) return;
         setUser(identity);
         setProjectOrder(readProjectOrder(isOwner ? identity.id : `${identity.id}:${workspace.id}`));
-        const [projectList] = await Promise.all([api<Project[]>('/api/projects'), refreshRoster()]);
+        const [projectList] = await Promise.all([api<Project[]>('/projects'), refreshRoster()]);
         if (cancelled) return;
         setProjects(projectList);
         const route = new URL(window.location.href);
@@ -541,7 +542,7 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
         if (route.href !== window.location.href) window.history.replaceState(window.history.state, '', route);
 
         const sprintGroups = await Promise.all(projectList.map(async (project) => {
-          const projectSprints = await api<Sprint[]>(`/api/projects/${project._id}/sprints`);
+          const projectSprints = await api<Sprint[]>(`/projects/${project._id}/sprints`);
           return projectSprints.map((sprint) => ({ ...sprint, projectId: project._id }));
         }));
         if (!cancelled) setAllSprints(sprintGroups.flat());
@@ -559,8 +560,8 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
     if (!selectedId) return;
     let cancelled = false;
     Promise.all([
-      api<Sprint[]>(`/api/projects/${selectedId}/sprints`),
-      api<Task[]>(`/api/projects/${selectedId}/tasks`),
+      api<Sprint[]>(`/projects/${selectedId}/sprints`),
+      api<Task[]>(`/projects/${selectedId}/tasks`),
     ]).then(([nextSprints, nextTasks]) => {
       if (!cancelled) {
         setError('');
@@ -587,9 +588,9 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
     setEditingSprint(null);
     setError('');
     void Promise.all([
-      api<Project[]>('/api/projects'),
-      api<Sprint[]>(`/api/projects/${result.projectId}/sprints`),
-      api<Task[]>(`/api/projects/${result.projectId}/tasks`),
+      api<Project[]>('/projects'),
+      api<Sprint[]>(`/projects/${result.projectId}/sprints`),
+      api<Task[]>(`/projects/${result.projectId}/tasks`),
     ]).then(([nextProjects, nextSprints, nextTasks]) => {
       setProjects(nextProjects);
       setAllSprints((current) => [
@@ -612,7 +613,7 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
     const data = Object.fromEntries(new FormData(event.currentTarget).entries());
     try {
       if (kind === 'project') {
-        const created = await api<Project>('/api/projects', { method: 'POST', body: JSON.stringify(data) });
+        const created = await api<Project>('/projects', { method: 'POST', body: JSON.stringify(data) });
         if (!created || typeof created._id !== 'string' || !created._id) {
           throw new Error('The backend created the project but did not return its identifier.');
         }
@@ -623,14 +624,14 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
         setSelectedSprintId('');
         setTasks([]);
       } else if (kind === 'edit-sprint' && editingSprint) {
-        const updated = await api<Sprint>(`/api/projects/${editingSprint.projectId}/sprints/${editingSprint._id}`, {
+        const updated = await api<Sprint>(`/projects/${editingSprint.projectId}/sprints/${editingSprint._id}`, {
           method: 'PATCH', body: JSON.stringify(data),
         });
         setSprints((current) => current.map((sprint) => sprint._id === updated._id ? updated : sprint));
         setAllSprints((current) => current.map((sprint) => sprint._id === updated._id ? { ...sprint, ...updated } : sprint));
         setEditingSprint(null);
       } else if (selectedId && kind === 'sprint') {
-        const created = await api<Sprint>(`/api/projects/${selectedId}/sprints`, { method: 'POST', body: JSON.stringify(data) });
+        const created = await api<Sprint>(`/projects/${selectedId}/sprints`, { method: 'POST', body: JSON.stringify(data) });
         if (!created || typeof created._id !== 'string' || !created._id) {
           throw new Error('The backend did not return the saved sprint.');
         }
@@ -638,7 +639,7 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
         setSelectedSprintId(created._id);
         if (selected) setAllSprints((current) => [{ ...created, projectId: selected._id }, ...current.filter((sprint) => sprint._id !== created._id)]);
       } else if (kind === 'edit-task-dates' && editingTaskDates) {
-        const updated = await api<Task>(`/api/projects/${selectedId}/tasks/${editingTaskDates._id}`, {
+        const updated = await api<Task>(`/projects/${selectedId}/tasks/${editingTaskDates._id}`, {
           method: 'PATCH', body: JSON.stringify(data),
         });
         setTasks((current) => current.map((task) => task._id === updated._id ? updated : task));
@@ -647,10 +648,10 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
         const placement = kind === 'subtask' ? { parentTaskId } : selectedSprint && { sprintId: selectedSprint._id };
         if (!placement) throw new Error('Open a sprint to create a task.');
         const payload = { ...data, ...placement };
-        await api<Task>(`/api/projects/${selectedId}/tasks`, { method: 'POST', body: JSON.stringify(payload) });
-        setTasks(await api<Task[]>(`/api/projects/${selectedId}/tasks`));
+        await api<Task>(`/projects/${selectedId}/tasks`, { method: 'POST', body: JSON.stringify(payload) });
+        setTasks(await api<Task[]>(`/projects/${selectedId}/tasks`));
       } else if (selectedId && kind === 'feature') {
-        const feature = await api<ProjectFeature>(`/api/projects/${selectedId}/features`, { method: 'POST', body: JSON.stringify(data) });
+        const feature = await api<ProjectFeature>(`/projects/${selectedId}/features`, { method: 'POST', body: JSON.stringify(data) });
         setProjects((current) => current.map((project) => project._id === selectedId ? { ...project, features: [feature, ...(project.features ?? [])] } : project));
       }
       setKind(null); setParentTaskId('');
@@ -664,7 +665,7 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
     statusSaves.current.add(task._id);
     setTasks((current) => current.map((item) => item._id === task._id ? { ...item, status } : item));
     try {
-      const updated = await api<Task>(`/api/projects/${selectedId}/tasks/${task._id}`, {
+      const updated = await api<Task>(`/projects/${selectedId}/tasks/${task._id}`, {
         method: 'PATCH', body: JSON.stringify({ status }),
       });
       setTasks((current) => current.map((item) => item._id === task._id ? { ...item, status: updated.status } : item));
@@ -684,14 +685,14 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
   }
 
   async function saveTaskDescription(task: Task, description: string) {
-    const updated = await api<Task>(`/api/projects/${selectedId}/tasks/${task._id}`, {
+    const updated = await api<Task>(`/projects/${selectedId}/tasks/${task._id}`, {
       method: 'PATCH', body: JSON.stringify({ description }),
     });
     setTasks((current) => current.map((item) => item._id === task._id ? { ...item, description: updated.description } : item));
   }
 
   async function addProjectLink(projectId: string, link: Omit<ProjectLink, '_id'>) {
-    const saved = await api<ProjectLink>(`/api/projects/${projectId}/links`, {
+    const saved = await api<ProjectLink>(`/projects/${projectId}/links`, {
       method: 'POST', body: JSON.stringify(link),
     });
     setProjects((current) => current.map((project) => project._id === projectId
@@ -700,7 +701,7 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
   }
 
   async function updateProjectLink(projectId: string, linkId: string, link: Omit<ProjectLink, '_id'>) {
-    const saved = await api<ProjectLink>(`/api/projects/${projectId}/links/${linkId}`, {
+    const saved = await api<ProjectLink>(`/projects/${projectId}/links/${linkId}`, {
       method: 'PATCH', body: JSON.stringify(link),
     });
     setProjects((current) => current.map((project) => project._id === projectId
@@ -709,14 +710,14 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
   }
 
   async function removeProjectLink(projectId: string, linkId: string) {
-    await api<void>(`/api/projects/${projectId}/links/${linkId}`, { method: 'DELETE' });
+    await api<void>(`/projects/${projectId}/links/${linkId}`, { method: 'DELETE' });
     setProjects((current) => current.map((project) => project._id === projectId
       ? { ...project, links: project.links?.filter((link) => link._id !== linkId) }
       : project));
   }
 
   async function saveProjectSettings(id: string, data: Record<string, FormDataEntryValue>) {
-    const { name, description } = await api<Project>(`/api/projects/${id}`, { method: 'PATCH', body: JSON.stringify(data) });
+    const { name, description } = await api<Project>(`/projects/${id}`, { method: 'PATCH', body: JSON.stringify(data) });
     setProjects((current) => current.map((project) => project._id === id ? { ...project, name, description } : project));
   }
 
@@ -724,12 +725,12 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
     if (file.size > 5 * 1024 * 1024) throw new Error('Choose an image up to 5 MB.');
     const form = new FormData();
     form.set('image', file);
-    const logo = await api<ImageAttachment>(`/api/projects/${id}/logo`, { method: 'POST', body: form });
+    const logo = await api<ImageAttachment>(`/projects/${id}/logo`, { method: 'POST', body: form });
     setProjects((current) => current.map((project) => project._id === id ? { ...project, logo } : project));
   }
 
   async function deleteProject(id: string) {
-    await api<void>(`/api/projects/${id}`, { method: 'DELETE' });
+    await api<void>(`/projects/${id}`, { method: 'DELETE' });
     setProjects((current) => current.filter((project) => project._id !== id));
     setSprints((current) => current.filter((sprint) => sprint.projectId !== id));
     setAllSprints((current) => current.filter((sprint) => sprint.projectId !== id));
@@ -746,7 +747,7 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
   async function attachImage(collection: 'sprints' | 'tasks', id: string, file: File) {
     const form = new FormData();
     form.append('image', file);
-    const image = await api<ImageAttachment>(`/api/projects/${selectedId}/${collection}/${id}/images`, { method: 'POST', body: form });
+    const image = await api<ImageAttachment>(`/projects/${selectedId}/${collection}/${id}/images`, { method: 'POST', body: form });
     function append<T extends { _id: string; images?: ImageAttachment[] }>(item: T): T {
       return item._id === id ? { ...item, images: [...(item.images ?? []), image] } : item;
     }
@@ -759,7 +760,7 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
 
   async function moveTaskPlacement(task: Task, placement: TaskPlacement) {
     setError('');
-    const updated = await api<Task>(`/api/projects/${selectedId}/tasks/${task._id}`, {
+    const updated = await api<Task>(`/projects/${selectedId}/tasks/${task._id}`, {
       method: 'PATCH', body: JSON.stringify(placement),
     });
     if (placement.projectId && placement.projectId !== selectedId) {
@@ -773,7 +774,7 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
     setTasks((current) => current.map((item) => item._id === updated._id ? updated :
       item.parentTaskId === updated._id ? { ...item, sprintId: updated.sprintId } : item));
     try {
-      setTasks(await api<Task[]>(`/api/projects/${selectedId}/tasks`));
+      setTasks(await api<Task[]>(`/projects/${selectedId}/tasks`));
     } catch {
       setError('The task moved, but the dashboard could not refresh.');
     }
@@ -803,10 +804,10 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
     ordered.splice(targetIndex, 0, moving!);
     setError('');
     try {
-      await Promise.all(ordered.map((item, index) => api<Task>(`/api/projects/${selectedId}/tasks/${item._id}`, {
+      await Promise.all(ordered.map((item, index) => api<Task>(`/projects/${selectedId}/tasks/${item._id}`, {
         method: 'PATCH', body: JSON.stringify({ order: index }),
       })));
-      setTasks(await api<Task[]>(`/api/projects/${selectedId}/tasks`));
+      setTasks(await api<Task[]>(`/projects/${selectedId}/tasks`));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not reorder tasks.');
     }
@@ -829,10 +830,10 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
       const [moving] = ordered.splice(from, 1);
       ordered.splice(to, 0, moving!);
       try {
-        await Promise.all(ordered.map((task, index) => api<Task>(`/api/projects/${selectedId}/tasks/${task._id}`, {
+        await Promise.all(ordered.map((task, index) => api<Task>(`/projects/${selectedId}/tasks/${task._id}`, {
           method: 'PATCH', body: JSON.stringify({ order: index }),
         })));
-        setTasks(await api<Task[]>(`/api/projects/${selectedId}/tasks`));
+        setTasks(await api<Task[]>(`/projects/${selectedId}/tasks`));
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : 'Could not reorder tasks.');
       }
@@ -892,14 +893,14 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
   }
 
   async function addTaskComment(task: Task, body: string) {
-    await api<TaskComment>(`/api/projects/${selectedId}/tasks/${task._id}/comments`, {
+    await api<TaskComment>(`/projects/${selectedId}/tasks/${task._id}/comments`, {
       method: 'POST', body: JSON.stringify({ body }),
     });
-    setTasks(await api<Task[]>(`/api/projects/${selectedId}/tasks`));
+    setTasks(await api<Task[]>(`/projects/${selectedId}/tasks`));
   }
 
   async function toggleFeature(feature: ProjectFeature, completed: boolean) {
-    const updated = await api<ProjectFeature>(`/api/projects/${selectedId}/features/${feature._id}`, {
+    const updated = await api<ProjectFeature>(`/projects/${selectedId}/features/${feature._id}`, {
       method: 'PATCH', body: JSON.stringify({ completed }),
     });
     setProjects((current) => current.map((project) => project._id === selectedId
@@ -908,7 +909,7 @@ export function Dashboard({ workspace, workspaces, onWorkspaceChange, invitation
   }
 
   async function addFeatureComment(feature: ProjectFeature, body: string) {
-    const comment = await api<FeatureComment>(`/api/projects/${selectedId}/features/${feature._id}/comments`, {
+    const comment = await api<FeatureComment>(`/projects/${selectedId}/features/${feature._id}/comments`, {
       method: 'POST', body: JSON.stringify({ body }),
     });
     setProjects((current) => current.map((project) => project._id === selectedId

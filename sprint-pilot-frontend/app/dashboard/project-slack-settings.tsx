@@ -26,7 +26,7 @@ export function ProjectSlackSettings({ projectId, feedback, api, onClose }: {
   api: <T>(url: string, init?: RequestInit) => Promise<T>;
   onClose: () => void;
 }) {
-  const path = `/api/projects/${projectId}/slack`;
+  const path = `/projects/${projectId}/slack`;
   const [status, setStatus] = useState<Status>();
   const [form, setForm] = useState<Preferences>(defaults);
   const [channels, setChannels] = useState<Channel[]>([]);

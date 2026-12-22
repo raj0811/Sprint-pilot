@@ -1,5 +1,6 @@
 'use client';
 
+import { backendFetch } from '@/lib/api/client';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Dashboard } from './dashboard';
@@ -9,7 +10,7 @@ async function workspaceRequest<T>(path: string, onUnauthorized: () => void, ini
   const token = window.localStorage.getItem('sprintpilot_access_token');
   const headers = new Headers({ 'Content-Type': 'application/json' });
   if (token) headers.set('Authorization', `Bearer ${token}`);
-  const response = await fetch(path, { ...init, headers });
+  const response = await backendFetch(path, { ...init, headers });
   if (response.status === 401) {
     window.localStorage.removeItem('sprintpilot_access_token');
     onUnauthorized();
@@ -37,7 +38,7 @@ export function WorkspaceDashboard() {
 
   useEffect(() => {
     let active = true;
-    void workspaceRequest<Workspace[]>('/api/workspaces', goToLogin).then((items) => {
+    void workspaceRequest<Workspace[]>('/workspaces', goToLogin).then((items) => {
       if (!active) return;
       const requested = new URLSearchParams(window.location.search).get('workspace');
       const preferred = items.some(({ id }) => id === requested) ? requested : window.sessionStorage.getItem(ACTIVE_WORKSPACE);
@@ -68,7 +69,7 @@ export function WorkspaceDashboard() {
     setJoining(true);
     setInviteError('');
     try {
-      const workspace = await workspaceRequest<Workspace>('/api/workspaces/join', goToLogin, {
+      const workspace = await workspaceRequest<Workspace>('/workspaces/join', goToLogin, {
         method: 'POST', body: JSON.stringify({ token: pendingInvite }),
       });
       setWorkspaces((current) => [...current.filter((item) => item.id !== workspace.id), workspace]);

@@ -1,5 +1,6 @@
 'use client';
 
+import { backendFetch } from '@/lib/api/client';
 import Link from 'next/link';
 import { useState } from 'react';
 
@@ -17,9 +18,9 @@ export function GoogleSprintExport({ projectId, sprintId }: { projectId: string;
     setResult(undefined);
     setNeedsConnection(false);
     try {
-      const response = await fetch(`/api/projects/${projectId}/sprints/${sprintId}/google-export`, {
+      const response = await backendFetch(`/projects/${projectId}/sprints/${sprintId}/google-export`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-SprintPilot-OAuth': 'export' },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ format }),
       });
       const data = await response.json() as { message?: string; url?: string; name?: string };

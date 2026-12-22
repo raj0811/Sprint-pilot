@@ -20,7 +20,7 @@ export function CanvasSection({ projectId, scope, scopeId, backLabel, dark, api,
   canDelete?: boolean;
   api: <T>(url: string, init?: RequestInit) => Promise<T>;
 }) {
-  const path = `/api/projects/${projectId}/canvases/${scope}/${scopeId}`;
+  const path = `/projects/${projectId}/canvases/${scope}/${scopeId}`;
   const [list, setList] = useState<CanvasSummary[]>([]);
   const [canvas, setCanvas] = useState<CanvasDocument | null>(null);
   const [loading, setLoading] = useState(true);
